@@ -13,7 +13,7 @@ def run_training_smoke_test():
     with tempfile.TemporaryDirectory() as tmpdir:
         env = os.environ.copy()
         env["SM_MODEL_DIR"] = tmpdir
-        env["MLFLOW_TRACKING_URI"] = f"file:///{Path(tmpdir).as_posix()}/mlruns"
+        env["MLFLOW_TRACKING_URI"] = f"sqlite:///{Path(tmpdir).as_posix()}/mlflow.db"
         subprocess.run(
             [sys.executable, str(ROOT / "src" / "train.py")],
             check=True,
