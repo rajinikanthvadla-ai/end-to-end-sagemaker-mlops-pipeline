@@ -41,13 +41,22 @@ jobs:
   run-pipeline:
     needs: validate
     runs-on: ubuntu-latest
-    if: ${{ secrets.AWS_GITHUB_ACTIONS_ROLE_ARN != '' && vars.SAGEMAKER_ROLE_ARN != '' && vars.MODEL_BUCKET != '' }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - name: Check required GitHub settings
+        env:
+          AWS_GITHUB_ACTIONS_ROLE_ARN: ${{ secrets.AWS_GITHUB_ACTIONS_ROLE_ARN }}
+          SAGEMAKER_ROLE_ARN: ${{ vars.SAGEMAKER_ROLE_ARN }}
+          MODEL_BUCKET: ${{ vars.MODEL_BUCKET }}
+        run: |
+          test -n "$AWS_GITHUB_ACTIONS_ROLE_ARN" || (echo "Missing secret AWS_GITHUB_ACTIONS_ROLE_ARN" && exit 1)
+          test -n "$SAGEMAKER_ROLE_ARN" || (echo "Missing variable SAGEMAKER_ROLE_ARN" && exit 1)
+          test -n "$MODEL_BUCKET" || (echo "Missing variable MODEL_BUCKET" && exit 1)
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
