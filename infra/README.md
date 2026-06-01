@@ -576,10 +576,20 @@ Console steps:
 
 After training, update `MODEL_KEY` to the real `model.tar.gz` key from S3:
 
+For this completed lab run, the model artifact is:
+
+```text
+s3://sagemaker-mlops-lab-models-559352513391/artifacts/pipelines-qvytpjni9df7-TrainHyderabadHouseP-kMMtoaGI99/output/model.tar.gz
+```
+
 ```bash
+export MODEL_BUCKET=sagemaker-mlops-lab-models-559352513391
+export MODEL_KEY=artifacts/pipelines-qvytpjni9df7-TrainHyderabadHouseP-kMMtoaGI99/output/model.tar.gz
+
 aws lambda update-function-configuration \
+  --region ap-south-1 \
   --function-name $PROJECT-inference \
-  --environment "Variables={MODEL_BUCKET=$MODEL_BUCKET,MODEL_KEY=artifacts/YOUR_TRAINING_JOB/output/model.tar.gz}"
+  --environment "Variables={MODEL_BUCKET=$MODEL_BUCKET,MODEL_KEY=$MODEL_KEY}"
 ```
 
 ## 8. Create API Gateway
@@ -671,6 +681,8 @@ AWS Console checks:
 ## 10. Test Lambda And API Gateway
 
 ```bash
+export API_URL=https://zxbyhhvixj.execute-api.ap-south-1.amazonaws.com
+
 curl -X POST "$API_URL/predict" \
   -H "content-type: application/json" \
   -d '{"features":[1200,3,2,5,8]}'
@@ -681,13 +693,27 @@ Expected response includes:
 ```json
 {
   "problem": "Hyderabad house price prediction",
-  "estimated_price_lakhs": 100.0
+  "estimated_price_lakhs": 40.55,
+  "estimated_price_inr": 4054907.26
 }
 ```
 
 ## 11. Frontend Demo
 
-Open `frontend/index.html`, paste `$API_URL`, and click `Predict`.
+Run the frontend from localhost:
+
+```bash
+cd frontend
+python -m http.server 8000
+```
+
+Open:
+
+```text
+http://localhost:8000
+```
+
+Do not open `index.html` directly from disk because browser origin becomes `null` and API Gateway CORS can block it.
 
 Console alternative:
 
@@ -708,6 +734,20 @@ Console alternative:
 15. Copy the static website endpoint from `Properties`.
 
 ## 12. Cleanup
+
+One-command cleanup from Bash:
+
+```bash
+bash scripts/delete_lab.sh
+```
+
+To also delete the account-level GitHub OIDC provider, run:
+
+```bash
+DELETE_GITHUB_OIDC_PROVIDER=true bash scripts/delete_lab.sh
+```
+
+Keep `DELETE_GITHUB_OIDC_PROVIDER=false` if the same AWS account uses GitHub Actions OIDC for other repos.
 
 ```bash
 aws lambda delete-function --function-name $PROJECT-inference

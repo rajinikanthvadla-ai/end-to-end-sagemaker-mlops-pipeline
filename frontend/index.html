@@ -15,7 +15,7 @@
     <p>Paste the API Gateway URL, then send a house sample to the Lambda inference API.</p>
 
     <label>API URL</label>
-    <input id="apiUrl" placeholder="https://abc123.execute-api.us-east-1.amazonaws.com" />
+    <input id="apiUrl" value="https://zxbyhhvixj.execute-api.ap-south-1.amazonaws.com" />
 
     <label>Features: square_feet, bedrooms, bathrooms, property_age, distance_to_hitech_city_km</label>
     <input id="features" value="1200,3,2,5,8" />
@@ -25,14 +25,31 @@
 
     <script>
       async function predict() {
-        const apiUrl = document.getElementById("apiUrl").value.replace(/\/$/, "");
+        const output = document.getElementById("output");
+        const apiUrl = document.getElementById("apiUrl").value.trim().replace(/\/$/, "");
         const features = document.getElementById("features").value.split(",").map(Number);
-        const response = await fetch(`${apiUrl}/predict`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ features })
-        });
-        document.getElementById("output").textContent = JSON.stringify(await response.json(), null, 2);
+
+        if (!apiUrl.startsWith("https://")) {
+          output.textContent = "Paste the HTTPS API Gateway invoke URL first.";
+          return;
+        }
+
+        try {
+          output.textContent = "Calling API...";
+          const response = await fetch(`${apiUrl}/predict`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ features })
+          });
+          const payload = await response.json();
+          output.textContent = JSON.stringify(payload, null, 2);
+        } catch (error) {
+          output.textContent = [
+            "Failed to call API Gateway.",
+            "Check that API Gateway exists, CORS is enabled, route is POST /predict, and Lambda is deployed.",
+            `Browser error: ${error.message}`
+          ].join("\n");
+        }
       }
     </script>
   </body>
