@@ -1,4 +1,4 @@
-name: SageMaker MLOps Lab
+name: Test
 
 on:
   push:
